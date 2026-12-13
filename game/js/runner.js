@@ -438,15 +438,18 @@
 
   // ---------------------------------------------------------------- HUD (a line under the canvas, outside the game)
   function drawHud() {
-    if (!hud) { hud = document.createElement("pre"); hud.id = "runner-hud"; hud.style.cssText = "font:12px/1.4 monospace;color:#cfd8dc;background:#1b1f24;padding:6px 10px;margin:8px 0 0;white-space:pre-wrap;max-width:640px;border-radius:4px"; const shell = document.getElementById("shell"); (shell || document.body).appendChild(hud); }
+    if (!hud) { hud = document.createElement("pre"); hud.id = "runner-hud"; hud.style.cssText = "font:12px/1.4 monospace;color:#cfd8dc;background:#1b1f24;padding:6px 10px;margin:8px 0 0;white-space:pre-wrap;max-width:640px;border-radius:4px"; const shell = document.getElementById("hudslot") || document.getElementById("shell"); (shell || document.body).appendChild(hud);
+      // the box is also the Esc key of a demo game: a tap on it hands the game over (phones have no Esc key)
+      hud.addEventListener("click", () => { if (window.Demo && Demo.available()) { Demo.toggle(); if (window.TouchPad) TouchPad.refresh(); } }); }
     const d = R.active ? (window.Save && Save.data) : R.finalSave;
     if (d && R.active) R.lastStage = Save.maxStage();
     const head = "RUNNER " + R.status + "  " + Math.round(R.frames / 60) + "s  duels " + R.duels.length + (d ? "  W" + d.stats.wins + " L" + d.stats.losses + "  stage " + (R.active ? Save.maxStage() : R.lastStage || "?") : "") + (pending ? "  vs " + Duelists.byKey[pending.key].name : "") + "  deck changes " + R.deckChanges.length + "  overflow " + R.overflows.size + "  errors " + R.errors.length;
     if (R.opts.demo) {
       const sd = window.Save && Save.data, stats = sd ? " - W" + sd.stats.wins + " L" + sd.stats.losses + ", stage " + Save.maxStage() : "";
-      if (R.active) hud.textContent = "DEMO - the computer is playing" + (pending ? " (vs " + Duelists.byKey[pending.key].name + ")" : "") + stats + "\nEsc: take control yourself" + (R.lastNew && R.lastNew.length ? "\nLast card won - " + R.lastNew.join("; ") : "");
-      else if (R.status === "finished") hud.textContent = "DEMO finished - the computer beat every duelist" + stats + "\nYou are in control now (Esc lets it play on)";
-      else hud.textContent = "DEMO paused - you are in control" + stats + "\nEsc: let the computer play again";
+      const esc = window.TouchPad && TouchPad.on ? "Tap here" : "Esc";   // a phone has no Esc key: the box itself is it
+      if (R.active) hud.textContent = "DEMO - the computer is playing" + (pending ? " (vs " + Duelists.byKey[pending.key].name + ")" : "") + stats + "\n" + esc + ": take control yourself" + (R.lastNew && R.lastNew.length ? "\nLast card won - " + R.lastNew.join("; ") : "");
+      else if (R.status === "finished") hud.textContent = "DEMO finished - the computer beat every duelist" + stats + "\nYou are in control now (" + esc + " lets it play on)";
+      else hud.textContent = "DEMO paused - you are in control" + stats + "\n" + esc + ": let the computer play again";
       return;
     }
     hud.textContent = head + "\n" + R.log.slice(-6).join("\n");

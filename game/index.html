@@ -3,17 +3,48 @@
 <head>
 <meta charset="utf-8">
 <title>Yu-Gi-Oh! Dark Duel Stories</title>
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<link rel="stylesheet" href="css/style.css">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#1a1a22">
+<link rel="stylesheet" href="css/style.css?v=2026-12-13">
 </head>
 <body>
 <div id="shell">
-  <div id="frame">
-    <canvas id="screen" width="160" height="144"></canvas>
+  <div id="main">
+    <div id="stage">
+      <div id="frame">
+        <canvas id="screen" width="160" height="144"></canvas>
+      </div>
+    </div>
+    <div id="help">
+      <b>Controls</b> &nbsp; Arrows / WASD: move &nbsp;·&nbsp; Z / Enter: confirm (A) &nbsp;·&nbsp; X: cancel (B) &nbsp;·&nbsp; ` (backtick): select / AUTO &nbsp;·&nbsp; Space: sort &nbsp;·&nbsp; Tab: filter &nbsp;·&nbsp; Esc: demo on/off &nbsp;·&nbsp; Mouse / touch also works.
+      <span id="scaleinfo"></span>
+    </div>
+    <div id="hudslot"></div>
   </div>
-  <div id="help">
-    <b>Controls</b> &nbsp; Arrows / WASD: move &nbsp;·&nbsp; Z / Enter: confirm (A) &nbsp;·&nbsp; X: cancel (B) &nbsp;·&nbsp; ` (backtick): select / AUTO &nbsp;·&nbsp; Space: sort &nbsp;·&nbsp; Tab: filter &nbsp;·&nbsp; Esc: demo on/off &nbsp;·&nbsp; Mouse / touch also works.
-    <span id="scaleinfo"></span>
+  <!-- on-screen controls: shown on phones and tablets (and as soon as a screen is touched) -->
+  <div id="padL" class="pad">
+    <div id="dpad" class="dpad" role="group" aria-label="Direction pad">
+      <span class="arm up"></span><span class="arm down"></span><span class="arm left"></span><span class="arm right"></span><span class="hub"></span>
+    </div>
+    <div class="sys">
+      <button type="button" data-key="select" title="Select (backtick): AUTO in duels, gallery in the Chest, next area on the map">SELECT</button>
+      <button type="button" data-key="sort" title="Space: sort a card list, RENEW in the shop">SPACE</button>
+      <button type="button" data-key="filter" title="Tab: filter a card list, sort the shop">TAB</button>
+    </div>
+  </div>
+  <div id="padR" class="pad">
+    <div class="ab">
+      <button type="button" class="round b" data-key="b" title="B: cancel / back">B</button>
+      <button type="button" class="round a" data-key="a" title="A: confirm">A</button>
+    </div>
+    <div class="sys">
+      <button type="button" data-key="start" title="Start: give up a duel, finish your name">START</button>
+      <button type="button" id="demoBtn" data-act="demo" hidden>DEMO</button>
+      <button type="button" id="fsBtn" data-act="fullscreen" hidden>FULL</button>
+    </div>
   </div>
 </div>
 <script>
@@ -23,8 +54,11 @@
   var local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol === "file:";
   var v = "?v=" + (local ? Date.now() : "2026-10-24");
   window.ASSET_V = v;   // images and JSON get the same query as the scripts
-  var files = ["data/cards.js", "data/fusions.js", "data/decks.js", "js/core/gfx.js", "js/core/input.js", "js/core/audio.js", "js/core/music.js", "js/core/assets.js", "js/data/cardsdb.js", "js/data/banlist.js", "js/data/effects.js", "js/data/shop.js", "js/data/bonuses.js", "js/data/duelists.js", "js/data/starters.js", "js/data/deckbuild.js", "js/game/save.js", "js/game/duel.js", "js/game/ai.js", "js/ui/widgets.js", "js/screens/title.js", "js/screens/talk.js", "js/screens/menu.js", "js/screens/campaign.js", "js/screens/duelscreen.js", "js/screens/deck.js", "js/screens/password.js", "js/screens/record.js", "js/main.js", "js/runner.js"];
-  for (var i = 0; i < files.length; i++) document.write('<script src="' + files[i] + v + '"><\/script>');
+  // the scripts carry their own tag, bumped whenever code changes, so phones pick up new code without
+  // re-downloading the art
+  var code = local ? v : "?v=2026-12-13";
+  var files = ["data/cards.js", "data/fusions.js", "data/decks.js", "js/core/gfx.js", "js/core/input.js", "js/core/touchpad.js", "js/core/audio.js", "js/core/music.js", "js/core/assets.js", "js/data/cardsdb.js", "js/data/banlist.js", "js/data/effects.js", "js/data/shop.js", "js/data/bonuses.js", "js/data/duelists.js", "js/data/starters.js", "js/data/deckbuild.js", "js/game/save.js", "js/game/duel.js", "js/game/ai.js", "js/ui/widgets.js", "js/screens/title.js", "js/screens/talk.js", "js/screens/menu.js", "js/screens/campaign.js", "js/screens/duelscreen.js", "js/screens/deck.js", "js/screens/password.js", "js/screens/record.js", "js/main.js", "js/runner.js"];
+  for (var i = 0; i < files.length; i++) document.write('<script src="' + files[i] + code + '"><\/script>');
 })();
 </script>
 </body>

@@ -18,17 +18,35 @@
   };
 
   // ------------------------------------------------------------- scaling
+  // Desktop: the biggest whole multiple that fits the window, with room for the help line.
+  // Touch screens (body.touch, see touchpad.js): whatever room #stage has left beside the on-screen controls, in
+  // whole DEVICE pixels per game pixel, so a phone fills its screen and the pixel art stays sharp.
   function fit() {
-    const availW = window.innerWidth - 24, availH = window.innerHeight - 70;
-    let s = Math.floor(Math.min(availW / W, availH / H));
-    if (s < 1) s = 1;
+    const stage = document.getElementById("stage");
+    const touch = document.body && document.body.classList.contains("touch") && stage;
+    let s;
+    if (touch) {
+      const cs = getComputedStyle(stage);
+      const availW = stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 6;
+      const availH = stage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 6;
+      const dpr = window.devicePixelRatio || 1;
+      s = Math.floor(Math.min(availW / W, availH / H) * dpr) / dpr;
+      if (!(s > 0)) s = 1;
+    } else {
+      const availW = window.innerWidth - 24, availH = window.innerHeight - 70;
+      s = Math.floor(Math.min(availW / W, availH / H));
+      if (s < 1) s = 1;
+    }
     G.scale = s;
     canvas.style.width = (W * s) + "px";
     canvas.style.height = (H * s) + "px";
     const info = document.getElementById("scaleinfo");
-    if (info) info.textContent = "  ·  " + s + "x";
+    if (info) info.textContent = "  ·  " + (Math.round(s * 100) / 100) + "x";
   }
+  G.fit = fit;
   window.addEventListener("resize", fit);
+  window.addEventListener("orientationchange", () => setTimeout(fit, 120));
+  if (window.ResizeObserver && document.getElementById("stage")) new ResizeObserver(() => fit()).observe(document.getElementById("stage"));
   fit();
 
   // ------------------------------------------------------------- primitives
