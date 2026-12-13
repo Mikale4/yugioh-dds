@@ -6,8 +6,11 @@ html, body {
   font-family: "Segoe UI", Arial, sans-serif;
   height: 100%;
   overflow: hidden;
+  overscroll-behavior: none;
   user-select: none;
   -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
 }
 #shell {
@@ -17,6 +20,11 @@ html, body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
+}
+#main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 #frame {
   background: #000;
@@ -40,3 +48,151 @@ html, body {
   padding: 0 12px;
 }
 #help b { color: #b8b8c8; }
+#runner-hud { cursor: pointer; }
+.pad { display: none; }
+
+/* ------------------------------------------------------------------ touch screens
+   body.touch is set by js/core/touchpad.js on phones and tablets, or as soon as anything is touched.
+   The game screen takes whatever room the controls leave and js/core/gfx.js fits the canvas into #stage. */
+body.touch, body.touch * { touch-action: none; }
+body.touch #shell {
+  display: grid;
+  align-items: stretch;
+  justify-content: stretch;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  box-sizing: border-box;
+  /* portrait: the screen on top, the direction pad bottom left, A/B bottom right */
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-areas: "main main" "padL padR";
+}
+body.touch #main {
+  grid-area: main;
+  min-height: 0;
+  min-width: 0;
+  align-items: stretch;
+}
+body.touch #stage {
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 4px 4px;
+  overflow: hidden;
+}
+body.touch #frame { box-shadow: 0 0 0 3px #3a3a48, 0 0 24px #000; border-radius: 2px; }
+body.touch #help { display: none; }
+body.touch #runner-hud {
+  margin: 0 8px 4px !important;
+  max-width: none !important;
+  font-size: 11px !important;
+  line-height: 1.3 !important;
+  padding: 4px 8px !important;
+}
+body.touch .pad {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 8px 6px 14px;
+  min-width: 0;
+}
+body.touch #padL { grid-area: padL; }
+body.touch #padR { grid-area: padR; }
+
+/* the direction pad: one element, the direction is read from where the thumb is (js/core/touchpad.js) */
+.dpad {
+  --d: clamp(112px, 36vw, 176px);
+  position: relative;
+  width: var(--d);
+  height: var(--d);
+  border-radius: 50%;
+  background: radial-gradient(circle, #262630 60%, #1f1f28 61%);
+}
+.dpad .arm, .dpad .hub {
+  position: absolute;
+  background: #3c3c4c;
+  box-shadow: inset 0 0 0 1px #55556a, 0 2px 0 #121218;
+}
+.dpad .up, .dpad .down { left: 34%; width: 32%; height: 36%; }
+.dpad .left, .dpad .right { top: 34%; height: 32%; width: 36%; }
+.dpad .up { top: 0; border-radius: 6px 6px 0 0; }
+.dpad .down { bottom: 0; border-radius: 0 0 6px 6px; }
+.dpad .left { left: 0; border-radius: 6px 0 0 6px; }
+.dpad .right { right: 0; border-radius: 0 6px 6px 0; }
+.dpad .hub { left: 33%; top: 33%; width: 34%; height: 34%; box-shadow: none; }
+.dpad .arm::after {
+  content: "";
+  position: absolute;
+  left: 50%; top: 50%;
+  border: 7px solid transparent;
+  transform: translate(-50%, -50%);
+}
+.dpad .up::after { border-bottom-color: #8a8aa0; border-top-width: 0; }
+.dpad .down::after { border-top-color: #8a8aa0; border-bottom-width: 0; }
+.dpad .left::after { border-right-color: #8a8aa0; border-left-width: 0; }
+.dpad .right::after { border-left-color: #8a8aa0; border-right-width: 0; }
+.dpad .arm.on { background: #5a5a74; }
+.dpad .arm.on::after { filter: brightness(1.6); }
+
+.pad button {
+  font: 600 10.5px/1 "Segoe UI", Arial, sans-serif;
+  letter-spacing: 0.03em;
+  color: #c8c8d8;
+  background: #34343f;
+  border: 0;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px #50505f, 0 2px 0 #121218;
+  padding: 0 9px;
+  height: 32px;
+  min-width: 46px;
+  margin: 0;
+  cursor: pointer;
+}
+.pad button.on { background: #5a5a74; color: #fff; transform: translateY(1px); box-shadow: inset 0 0 0 1px #6a6a84; }
+.pad .sys { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.pad .ab {
+  --b: clamp(54px, 17vw, 80px);
+  display: flex;
+  align-items: center;
+  gap: calc(var(--b) * 0.3);
+}
+.pad button.round {
+  width: var(--b);
+  height: var(--b);
+  min-width: 0;
+  padding: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: #f0f0f8;
+  background: #8a2d3a;
+  box-shadow: inset 0 0 0 2px #b04656, 0 3px 0 #3c1219;
+}
+.pad button.round.b { margin-top: calc(var(--b) * 0.45); }
+.pad button.round.a { margin-bottom: calc(var(--b) * 0.45); }
+.pad button.round.on { background: #b23c4c; box-shadow: inset 0 0 0 2px #d06070; }
+.pad button[data-act="demo"] { color: #f8d020; box-shadow: inset 0 0 0 1px #8a7420, 0 2px 0 #121218; }
+
+/* landscape: the direction pad left of the screen, A/B right of it */
+@media (orientation: landscape) {
+  body.touch #shell {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-areas: "padL main padR";
+  }
+  body.touch #stage { padding: 6px 4px; }
+  body.touch #runner-hud { font-size: 10px !important; line-height: 1.2 !important; padding: 2px 6px !important; max-height: 2.4em; overflow: hidden; }
+  body.touch .pad { padding: 6px 10px; gap: 12px; }
+  .dpad { --d: clamp(104px, 34vh, 160px); }
+  .pad .ab { --b: clamp(50px, 17vh, 72px); }
+  .pad .sys { flex-direction: column; align-items: stretch; gap: 6px; }
+  .pad button { height: 28px; }
+}
+/* very short landscape screens (small phones): the small buttons side by side again, to save height */
+@media (orientation: landscape) and (max-height: 340px) {
+  .pad .sys { flex-direction: row; flex-wrap: wrap; max-width: 140px; }
+  .pad button { min-width: 44px; padding: 0 6px; font-size: 10px; height: 26px; }
+}

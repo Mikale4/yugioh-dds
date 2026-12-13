@@ -35,6 +35,13 @@ Controls (keyboard or mouse/touch):
 
 In a duel: **HAND** opens your hand, **END** ends the turn, **AUTO** (or Select) lets the computer play your turns until you
 switch it off, Start offers to give up.
+
+On a phone or tablet an on-screen pad appears (`game/js/core/touchpad.js`): a D-pad, A, B, START, SELECT, SPACE and TAB
+(hold a button to repeat it, like a held key), and in a demo game a **TAKE OVER / DEMO ON** button that does what Esc does
+(tapping the demo's status box does the same). The game screen fills whatever room the pad leaves, beside it in landscape
+and above it in portrait. Taps on the screen work as clicks, dragging a finger up or down scrolls a card list, and on
+Android **FULL** hides the browser bars (on an iPhone, "Add to Home Screen" does that).
+The scripts carry their own cache tag in `game/index.html` (`code`), separate from the art's: bump it whenever code changes.
 Progress is saved automatically in the browser (localStorage), like the cartridge's battery save.
 
 ## What's in the game

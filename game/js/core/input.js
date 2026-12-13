@@ -27,8 +27,7 @@
       held[n] = true;
     }
     Input.anyKey = true;
-    if (window.Sfx && window.Sfx.unlock) window.Sfx.unlock();
-    if (window.Music) window.Music.unlock();
+    unlockAudio();
   });
   window.addEventListener("keyup", (e) => { const n = KEYMAP[e.key]; if (n) { held[n] = false; } });
   window.addEventListener("blur", () => { for (const k in held) held[k] = false; });
@@ -43,20 +42,57 @@
   canvas.addEventListener("mousemove", (e) => { Input.hover = toLogical(e); });
   canvas.addEventListener("mousedown", (e) => {
     e.preventDefault();
-    if (window.Sfx && window.Sfx.unlock) window.Sfx.unlock();
-    if (window.Music) window.Music.unlock();
+    unlockAudio();
     if (e.button === 2) { pressedNow.b = true; return; }
     Input.click = toLogical(e); Input.hover = Input.click;
   });
   canvas.addEventListener("contextmenu", (e) => e.preventDefault());
   canvas.addEventListener("wheel", (e) => { e.preventDefault(); Input.wheel += Math.sign(e.deltaY); }, { passive: false });
-  canvas.addEventListener("touchstart", (e) => {
-    e.preventDefault();
+  // Touch: a tap is a click when the finger comes up where it went down (like any phone button), and a finger
+  // dragged up or down the screen scrolls lists the way the mouse wheel does, one row per row's height dragged.
+  // Phones only let a page start sound from a finished tap (touchend), so audio is unlocked there too.
+  function unlockAudio() {
     if (window.Sfx && window.Sfx.unlock) window.Sfx.unlock();
     if (window.Music) window.Music.unlock();
+  }
+  Input.unlockAudio = unlockAudio;
+  let touch = null; // { id, x0, y0, at (logical point), dragged, rest (CSS px not yet turned into wheel steps) }
+  canvas.addEventListener("touchstart", (e) => {
+    e.preventDefault();
+    unlockAudio();
+    if (touch) return;                       // a second finger on the screen is ignored
     const t = e.changedTouches[0];
-    Input.click = toLogical(t); Input.hover = Input.click;
+    touch = { id: t.identifier, x0: t.clientX, y0: t.clientY, yLast: t.clientY, at: toLogical(t), dragged: false };
+    Input.hover = touch.at;
   }, { passive: false });
+  canvas.addEventListener("touchmove", (e) => {
+    e.preventDefault();
+    if (!touch) return;
+    const t = Array.from(e.changedTouches).find((x) => x.identifier === touch.id); if (!t) return;
+    if (!touch.dragged && Math.hypot(t.clientX - touch.x0, t.clientY - touch.y0) > 10) { touch.dragged = true; Input.hover = { x: -1, y: -1 }; }
+    if (!touch.dragged) return;
+    const row = 8 * (window.G ? G.scale : 2);  // one list row on screen, in CSS pixels
+    const dy = touch.yLast - t.clientY;        // finger up = further down the list, like scrolling a page
+    const steps = Math.trunc(dy / row);
+    if (steps) { Input.wheel += steps; touch.yLast -= steps * row; }
+  }, { passive: false });
+  function touchEnd(e) {
+    e.preventDefault();
+    unlockAudio();
+    if (!touch) return;
+    const t = Array.from(e.changedTouches).find((x) => x.identifier === touch.id); if (!t) return;
+    if (!touch.dragged && e.type === "touchend") { Input.click = touch.at; Input.hover = touch.at; }
+    touch = null;
+  }
+  canvas.addEventListener("touchend", touchEnd, { passive: false });
+  canvas.addEventListener("touchcancel", touchEnd, { passive: false });
+
+  // the on-screen buttons (touchpad.js): a button held down is a key held down, auto-repeat included
+  Input.down = function (name) {
+    if (!held[name]) { pressedNow[name] = true; repeatTimer[name] = 0; }
+    held[name] = true; Input.anyKey = true;
+  };
+  Input.up = function (name) { held[name] = false; };
 
   Input.inject = function (name) { pressedNow[name] = true; };
   Input.injectClick = function (x, y) { Input.click = { x, y }; Input.hover = { x, y }; };
