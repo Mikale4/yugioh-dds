@@ -73,7 +73,7 @@ window.Screens = window.Screens || {};
   }
 
   Screens.chest = function () {
-    let list, sortMode = 0, filterMode = 0, menu = null, info = null, msg = null, gallery = false; // gallery: all 800 cards
+    let list, sortMode = 0, filterMode = 0, menu = null, info = null, msg = null, gallery = false; // gallery: all 823 cards
     const build = () => {
       const ids = gallery ? CardDB.all.map((c) => c.id) : Save.chestList();
       const items = sortCards(filterCards(ids, filterMode), sortMode);
@@ -98,7 +98,7 @@ window.Screens = window.Screens || {};
         }
         if (Input.pressed("sort") || Input.hit(0, 122, 94, 11)) { sortMode = (sortMode + 1) % SORTS.length; Sfx.ok(); build(); return; }
         if (Input.pressed("filter") || Input.hit(0, 133, 94, 11)) { filterMode = (filterMode + 1) % FILTERS.length; Sfx.ok(); build(); return; }
-        if (Input.pressed("select") || Input.hit(0, 0, 94, 12)) { gallery = !gallery; Sfx.ok(); build(); return; } // chest <-> gallery of all 800
+        if (Input.pressed("select") || Input.hit(0, 0, 94, 12)) { gallery = !gallery; Sfx.ok(); build(); return; } // chest <-> gallery of all 823
         const r = list.update();
         if (r === "cancel") { Game.pop(); return; }
         if (r === "ok") {
