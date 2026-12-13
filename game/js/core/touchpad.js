@@ -86,7 +86,9 @@
     else { const p = (root.requestFullscreen || root.webkitRequestFullscreen).call(root); if (p && p.catch) p.catch(() => { }); }
   });
   // INSTALL: puts the game on the home screen as an app (it then opens full screen and plays offline, see sw.js).
-  // Android offers this itself (beforeinstallprompt); an iPhone or iPad has no prompt, so the button says how.
+  // Chrome on Android can show its install dialog (beforeinstallprompt), but only once it decides the page has been
+  // used enough; Firefox, Safari and the rest never do - so the button is always there, and when there is no dialog
+  // to show it says where the browser keeps "Add to Home screen". Hidden once the game runs as the installed app.
   const installBtn = document.getElementById("installBtn");
   const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   let installPrompt = null;
@@ -102,7 +104,8 @@
   installBtn.addEventListener("click", (e) => {
     e.preventDefault(); Input.unlockAudio();
     if (installPrompt) { const p = installPrompt; installPrompt = null; p.prompt(); p.userChoice.finally(refresh); return; }
-    if (ios) tip("To install: tap the Share button in Safari, then \"Add to Home Screen\". The game then opens like an app and plays offline.");
+    tip(ios ? "To install: tap the Share button in Safari, then \"Add to Home Screen\". The game then opens like an app and plays offline."
+      : "To install: open your browser's menu (⋮), then tap \"Install app\" or \"Add to Home screen\". The game then opens like an app and plays offline.");
   });
   function refresh() {
     const demo = !!(window.Demo && Demo.available());
@@ -110,7 +113,7 @@
     const label = demo && Demo.active ? "TAKE OVER" : "DEMO ON";
     if (demoBtn.textContent !== label) demoBtn.textContent = label;
     fsBtn.hidden = !fsOk || installed();
-    installBtn.hidden = installed() || !(installPrompt || ios);
+    installBtn.hidden = installed();
     const fl = fsEl() ? "EXIT FULL" : "FULL";
     if (fsBtn.textContent !== fl) fsBtn.textContent = fl;
   }
