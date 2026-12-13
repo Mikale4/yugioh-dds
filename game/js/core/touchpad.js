@@ -85,13 +85,32 @@
     if (fsEl()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
     else { const p = (root.requestFullscreen || root.webkitRequestFullscreen).call(root); if (p && p.catch) p.catch(() => { }); }
   });
+  // INSTALL: puts the game on the home screen as an app (it then opens full screen and plays offline, see sw.js).
+  // Android offers this itself (beforeinstallprompt); an iPhone or iPad has no prompt, so the button says how.
+  const installBtn = document.getElementById("installBtn");
+  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  let installPrompt = null;
+  const installed = () => navigator.standalone === true || (window.matchMedia && (matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: fullscreen)").matches));
+  window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installPrompt = e; refresh(); });
+  window.addEventListener("appinstalled", () => { installPrompt = null; refresh(); });
+  function tip(text) {
+    let el = document.getElementById("tip");
+    if (!el) { el = document.createElement("div"); el.id = "tip"; el.addEventListener("click", () => { el.hidden = true; }); document.body.appendChild(el); }
+    el.textContent = text; el.hidden = false;
+    clearTimeout(tip.t); tip.t = setTimeout(() => { el.hidden = true; }, 8000);
+  }
+  installBtn.addEventListener("click", (e) => {
+    e.preventDefault(); Input.unlockAudio();
+    if (installPrompt) { const p = installPrompt; installPrompt = null; p.prompt(); p.userChoice.finally(refresh); return; }
+    if (ios) tip("To install: tap the Share button in Safari, then \"Add to Home Screen\". The game then opens like an app and plays offline.");
+  });
   function refresh() {
     const demo = !!(window.Demo && Demo.available());
     if (demoBtn.hidden === demo) demoBtn.hidden = !demo;
     const label = demo && Demo.active ? "TAKE OVER" : "DEMO ON";
     if (demoBtn.textContent !== label) demoBtn.textContent = label;
-    const standalone = window.matchMedia && window.matchMedia("(display-mode: standalone)").matches;
-    fsBtn.hidden = !fsOk || standalone;
+    fsBtn.hidden = !fsOk || installed();
+    installBtn.hidden = installed() || !(installPrompt || ios);
     const fl = fsEl() ? "EXIT FULL" : "FULL";
     if (fsBtn.textContent !== fl) fsBtn.textContent = fl;
   }

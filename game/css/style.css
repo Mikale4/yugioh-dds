@@ -188,6 +188,25 @@ body.touch #padR { grid-area: padR; }
 }
 /* very short landscape screens (small phones): the small buttons side by side again, to save height */
 @media (orientation: landscape) and (max-height: 340px) {
-  .pad .sys { flex-direction: row; flex-wrap: wrap; max-width: 140px; }
+  .pad .sys { flex-direction: row; flex-wrap: wrap; max-width: 124px; }
   .pad button { min-width: 44px; padding: 0 6px; font-size: 10px; height: 26px; }
 }
+
+/* the one-line help an INSTALL tap shows on an iPhone (touchpad.js) */
+#tip {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  max-width: min(90vw, 420px);
+  box-sizing: border-box;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #2a2a36;
+  box-shadow: inset 0 0 0 1px #8a7420, 0 6px 24px #000;
+  color: #e8e8f0;
+  font: 14px/1.4 "Segoe UI", Arial, sans-serif;
+  text-align: center;
+  z-index: 10;
+}
+#tip[hidden] { display: none; }
