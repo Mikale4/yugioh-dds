@@ -84,13 +84,9 @@ body.touch #stage {
 }
 body.touch #frame { box-shadow: 0 0 0 3px #3a3a48, 0 0 24px #000; border-radius: 2px; }
 body.touch #help { display: none; }
-body.touch #runner-hud {
-  margin: 0 8px 4px !important;
-  max-width: none !important;
-  font-size: 11px !important;
-  line-height: 1.3 !important;
-  padding: 4px 8px !important;
-}
+/* the demo's status box is not shown on phones and tablets: the TAKE OVER / DEMO ON button does its job, and the
+   game screen gets the room back */
+body.touch #runner-hud { display: none !important; }
 body.touch .pad {
   display: flex;
   flex-direction: column;
@@ -184,7 +180,6 @@ body.touch #padR { grid-area: padR; }
     grid-template-areas: "padL main padR";
   }
   body.touch #stage { padding: 6px 4px; }
-  body.touch #runner-hud { font-size: 10px !important; line-height: 1.2 !important; padding: 2px 6px !important; max-height: 2.4em; overflow: hidden; }
   body.touch .pad { padding: 6px 10px; gap: 12px; }
   .dpad { --d: clamp(104px, 34vh, 160px); }
   .pad .ab { --b: clamp(50px, 17vh, 72px); }

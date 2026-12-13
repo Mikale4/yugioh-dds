@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#1a1a22">
-<link rel="stylesheet" href="css/style.css?v=2026-12-13">
+<link rel="stylesheet" href="css/style.css?v=2026-12-13b">
 </head>
 <body>
 <div id="shell">
@@ -56,7 +56,7 @@
   window.ASSET_V = v;   // images and JSON get the same query as the scripts
   // the scripts carry their own tag, bumped whenever code changes, so phones pick up new code without
   // re-downloading the art
-  var code = local ? v : "?v=2026-12-13";
+  var code = local ? v : "?v=2026-12-13b";
   var files = ["data/cards.js", "data/fusions.js", "data/decks.js", "js/core/gfx.js", "js/core/input.js", "js/core/touchpad.js", "js/core/audio.js", "js/core/music.js", "js/core/assets.js", "js/data/cardsdb.js", "js/data/banlist.js", "js/data/effects.js", "js/data/shop.js", "js/data/bonuses.js", "js/data/duelists.js", "js/data/starters.js", "js/data/deckbuild.js", "js/game/save.js", "js/game/duel.js", "js/game/ai.js", "js/ui/widgets.js", "js/screens/title.js", "js/screens/talk.js", "js/screens/menu.js", "js/screens/campaign.js", "js/screens/duelscreen.js", "js/screens/deck.js", "js/screens/password.js", "js/screens/record.js", "js/main.js", "js/runner.js"];
   for (var i = 0; i < files.length; i++) document.write('<script src="' + files[i] + code + '"><\/script>');
 })();
