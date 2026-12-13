@@ -44,9 +44,10 @@ Android **FULL** hides the browser bars (on an iPhone, "Add to Home Screen" does
 The scripts carry their own cache tag in `game/index.html` (`code`), separate from the art's: bump it whenever code changes.
 Progress is saved automatically in the browser (localStorage), like the cartridge's battery save.
 
-**Install it as an app / play offline.** The published game can go on a phone's home screen: on Android tap **INSTALL**
-on the pad (or the browser menu's "Install app" / "Add to Home screen"); on an iPhone or iPad tap Safari's Share button,
-then "Add to Home Screen" (INSTALL there shows that tip). It then opens full screen with no browser bars and starts
+**Install it as an app / play offline.** The published game can go on a phone's home screen with the pad's **INSTALL**
+button. In Chrome on Android it opens the install dialog when Chrome offers one (Chrome waits until the page has been
+used for a little while); otherwise it says where to look: the browser menu's "Install app" / "Add to Home screen"
+(Chrome, Firefox, Samsung Internet), or on an iPhone or iPad Safari's Share button, then "Add to Home Screen". It then opens full screen with no browser bars and starts
 with no connection. A service worker (`game/sw.js`) keeps every file the game has loaded; the page itself is always
 checked for a newer version first (a few seconds at most), so reloading still picks up updates, and older copies are
 dropped. Music is kept a track at a time, the first time each one plays — a track never heard while online stays silent
